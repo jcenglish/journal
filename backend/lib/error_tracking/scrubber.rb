@@ -1,16 +1,27 @@
 module ErrorTracking
   module Scrubber
     ALLOWED_HEADERS = %w[User-Agent Content-Type Accept Host X-Request-Id].freeze
+    REDACTED_MESSAGE = "[message removed]"
+    ENCRYPTED_NAMES = %i[content title mood health].freeze
     ID_SEGMENT = %r{(?<=/)(?:\d+|\h{8}-\h{4}-\h{4}-\h{4}-\h{12})(?=/|\z)}
 
     def self.call(event, _hint = nil)
       scrub_request(event.request) if event.request
+      redact_messages(event)
       event.user = {}
       event.extra = {}
       event.breadcrumbs = nil
       event.contexts = parameter_filter.filter(event.contexts) if event.contexts
       event.transaction = normalize_ids(event.transaction) if event.transaction
       event
+    end
+
+    # Postgres errors quote row values (emails, ciphertext) in their messages.
+    def self.redact_messages(event)
+      event.message = nil if event.respond_to?(:message=)
+      return unless event.respond_to?(:exception)
+
+      event.exception&.values&.each { |exception| exception.value = REDACTED_MESSAGE }
     end
 
     def self.normalize_ids(path)
@@ -34,7 +45,7 @@ module ErrorTracking
     end
 
     def self.parameter_filter
-      ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+      ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters + ENCRYPTED_NAMES)
     end
   end
 end

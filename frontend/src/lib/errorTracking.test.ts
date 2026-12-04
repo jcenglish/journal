@@ -1,13 +1,17 @@
 import * as Sentry from "@sentry/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { initErrorTracking } from "./errorTracking";
 
 const DSN = "http://publickey@localhost:8000/1";
 
-afterEach(() => Sentry.close());
+afterEach(async () => {
+  vi.unstubAllEnvs();
+  await Sentry.close();
+});
 
 describe("initErrorTracking", () => {
   it("does nothing without a DSN", () => {
+    vi.stubEnv("VITE_SENTRY_DSN", "");
     expect(initErrorTracking(undefined)).toBe(false);
     expect(initErrorTracking("")).toBe(false);
     expect(Sentry.getClient()).toBeUndefined();

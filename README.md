@@ -80,7 +80,7 @@ One-time setup, from the repo root:
 
 ```sh
 cp .env.example .env    # fill in BUGSINK_SECRET_KEY and BUGSINK_SUPERUSER
-docker compose up -d postgres
+docker compose up -d --wait postgres
 docker compose exec postgres createdb -U "${BACKEND_DATABASE_USERNAME:-backend}" bugsink
 docker compose up -d bugsink
 ```
@@ -93,6 +93,7 @@ password, create a team and a project, and copy the project's DSN. Then:
 - **Frontend:** put `VITE_SENTRY_DSN=<dsn>` in `frontend/.env.local`
   (gitignored) and restart `npm run dev`.
 
+The database username and password are placed in a URL, so keep them URL-safe.
 Afterwards, `docker compose up -d bugsink` is enough to start it.
 
 ## Environment

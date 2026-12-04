@@ -95,6 +95,27 @@ class ErrorTracking::ScrubberTest < ActiveSupport::TestCase
     assert_equal "[FILTERED]", scrub(event).contexts.dig(:app, :entry, :content)
   end
 
+  test "removes exception messages, which can quote row values" do
+    event = Sentry::ErrorEvent.new(configuration: Sentry::Configuration.new)
+    event.add_exception_interface(ActiveRecord::RecordNotUnique.new("DETAIL: Key (email)=(#{MARKER}) already exists."), mechanism: Sentry::Mechanism.new)
+    event.message = MARKER
+
+    scrubbed = scrub(event)
+
+    assert_equal [ "[message removed]" ], scrubbed.exception.values.map(&:value)
+    assert_not_includes scrubbed.to_h.to_json, MARKER
+  end
+
+  test "filters encrypted field names under flat keys" do
+    event = build_event(query: "title=#{MARKER}")
+    event.contexts = { app: { content: MARKER } }
+
+    scrubbed = scrub(event)
+
+    assert_equal "[FILTERED]", scrubbed.request.query_string["title"]
+    assert_equal "[FILTERED]", scrubbed.contexts.dig(:app, :content)
+  end
+
   test "handles an event with no request" do
     event = Sentry::Event.new(configuration: Sentry::Configuration.new)
 
