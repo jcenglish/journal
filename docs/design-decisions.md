@@ -259,6 +259,16 @@ A running record of technical decisions, why they were made, and what was consid
 
 ---
 
+### 2026-12-03 — Error tracking: self-hosted Bugsink, events scrubbed before sending
+
+- **Decision:** Errors go to a self-hosted Bugsink through the Sentry SDKs, local only for now. It stores data in a `bugsink` database on the local Postgres.
+- **Context:** Error tracking is a leak risk in a zero-knowledge app, so scrubbing is part of the feature. Both sides drop request bodies, cookies, user, extra context, breadcrumbs and all but allowlisted headers, and replace ids in URLs with `:id`. The frontend also replaces exception messages, which can embed decrypted text. The backend keeps them: the server never holds plaintext of the encrypted fields.
+- **CSP reports:** Handled separately (issue #40). Bugsink accepts only the classic `report-uri` format, so browsers that only support the Reporting API won't report.
+- **Alternatives considered:** Hosted Sentry (sends events to a third party). SQLite for Bugsink (its docs advise against it on Docker volumes). MySQL (documented, but a second database server; Postgres is described as less tested).
+- **Status:** Decided. Deployment of Bugsink is a follow-up.
+
+---
+
 ## Open Questions
 
 None.

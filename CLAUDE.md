@@ -75,6 +75,10 @@ Every slice must be verifiable, not just "looks done" — this is how Claude clo
 
 Entry image uploads, journal cover images, Tag Manager view, full-text search, mood/health trend charts, "on this day" view, streaks/reminders, export/backup, app-level PIN/biometric lock, the AI mood-trend message feature, personal settings.
 
+## Error tracking
+
+Optional local Bugsink: `docker compose up -d bugsink` (one-time setup in `README.md`). The backend reads `SENTRY_DSN` from the shell, the frontend `VITE_SENTRY_DSN` from `frontend/.env.local`. Every event is scrubbed by `backend/lib/error_tracking/scrubber.rb` or `frontend/src/lib/sentryScrubber.ts`.
+
 ## Guardrails
 
 - Never hand-edit `db/schema.rb` — always generate and run a migration.
