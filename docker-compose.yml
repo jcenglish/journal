@@ -17,5 +17,24 @@ services:
       timeout: 5s
       retries: 10
 
+  # Local error tracking and CSP report collection, stored in a `bugsink`
+  # database on the postgres service (create it once; see README.md).
+  # SECRET_KEY and CREATE_SUPERUSER come from the root .env (see .env.example);
+  # with SECRET_KEY unset the container refuses to start.
+  bugsink:
+    image: bugsink/bugsink:2.6.1
+    environment:
+      SECRET_KEY: ${BUGSINK_SECRET_KEY:-}
+      CREATE_SUPERUSER: ${BUGSINK_SUPERUSER:-}
+      PORT: "8000"
+      BASE_URL: http://localhost:8000
+      PHONEHOME: "false"
+      DATABASE_URL: postgresql://${BACKEND_DATABASE_USERNAME:-backend}:${BACKEND_DATABASE_PASSWORD:-backend}@postgres:5432/bugsink
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+
 volumes:
   postgres-data:
