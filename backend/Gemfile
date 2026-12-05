@@ -23,6 +23,10 @@ gem "solid_cable"
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
+# Report errors to Bugsink (Sentry-SDK-compatible); events are scrubbed in lib/error_tracking/scrubber.rb
+gem "sentry-ruby", "~> 7.1"
+gem "sentry-rails", "~> 7.1"
+
 # Deploy this application anywhere as a Docker container [https://kamal-deploy.org]
 gem "kamal", require: false
 

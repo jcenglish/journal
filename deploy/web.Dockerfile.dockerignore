@@ -5,3 +5,4 @@ backend
 .git
 deploy/certs
 deploy/.env
+frontend/.env*

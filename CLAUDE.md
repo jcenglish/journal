@@ -75,10 +75,14 @@ Every slice must be verifiable, not just "looks done" — this is how Claude clo
 
 Entry image uploads, journal cover images, Tag Manager view, full-text search, mood/health trend charts, "on this day" view, streaks/reminders, export/backup, app-level PIN/biometric lock, the AI mood-trend message feature, personal settings.
 
+## Error tracking
+
+Optional local Bugsink: `docker compose up -d bugsink` (one-time setup in `README.md`). The backend reads `SENTRY_DSN` from the shell, the frontend `VITE_SENTRY_DSN` from `frontend/.env.local`. Every event is scrubbed by `backend/lib/error_tracking/scrubber.rb` or `frontend/src/lib/sentryScrubber.ts`.
+
 ## Guardrails
 
 - Never hand-edit `db/schema.rb` — always generate and run a migration.
 - Don't add a new gem or npm package without flagging it first.
-- No encrypted field (`Entry.content`/`title`/`mood`/`health`, `Journal.title`, `Tag.content`) may reach Rails logs or error trackers. `config/initializers/filter_parameter_logging.rb` filters them today by bare key (`:content`, `:title`, `:mood`, `:health`) alongside the credentials-shaped ones. Bare keys match by name everywhere in params, so tightening them to model-scoped keys (e.g. `"entry.title"`) is a pending follow-up once the request-body shape is final — remove this note when it's done.
+- No encrypted field (`Entry.content`/`title`/`mood`/`health`, `Journal.title`, `Tag.content`) may reach Rails logs or error trackers. `config/initializers/filter_parameter_logging.rb` filters request params by dotted, model-scoped keys (`"entry.title"`), so add new encrypted fields there in that form. Those keys don't match flat names, so the same file adds bare column names to Active Record's `filter_attributes` (SQL logs, `#inspect`), and the error scrubber adds them to its own filter.
 - Don't commit `.env` files, Rails credentials, or other secrets — use `bin/rails credentials:edit` or the deploy env vars documented in `backend/CLAUDE.md`.
 - Never commit or push directly to main. Always work on a branch named after the issue (e.g. issue-4-entry-crud), and merge via PR.

@@ -29,7 +29,7 @@ there is no password reset: losing the password means losing the data.**
 ```
 backend/    Rails API — owns the /api prefix, JSON only
 frontend/   React + TypeScript SPA (Vite)
-docker-compose.yml   local Postgres
+docker-compose.yml   local Postgres and Bugsink
 deploy/     production-style stack: nginx (HTTPS), Rails, Postgres
 ```
 
@@ -71,9 +71,34 @@ Open the Vite URL, not the Rails one. Vite proxies `/api` to Rails on port 3000
 so the browser stays on a single origin — the session cookie works with
 `SameSite=Lax` and there's no CORS configuration at all.
 
+## Error tracking (optional)
+
+[Bugsink](https://www.bugsink.com/) runs locally and receives errors through the
+Sentry SDKs. The app works without it: with no DSN set, the SDK never starts.
+
+One-time setup, from the repo root:
+
+```sh
+cp .env.example .env    # fill in BUGSINK_SECRET_KEY and BUGSINK_SUPERUSER
+docker compose up -d --wait postgres
+docker compose exec postgres createdb -U "${BACKEND_DATABASE_USERNAME:-backend}" bugsink
+docker compose up -d bugsink
+```
+
+Open http://localhost:8000, log in with the `BUGSINK_SUPERUSER` email and
+password, create a team and a project, and copy the project's DSN. Then:
+
+- **Backend:** `export SENTRY_DSN=<dsn>` in the shell before `bin/dev` (Rails
+  does not read `.env` files).
+- **Frontend:** put `VITE_SENTRY_DSN=<dsn>` in `frontend/.env.local`
+  (gitignored) and restart `npm run dev`.
+
+The database username and password are placed in a URL, so keep them URL-safe.
+Afterwards, `docker compose up -d bugsink` is enough to start it.
+
 ## Environment
 
-Currently, local development needs no `.env`; the defaults in `config/database.yml` match
+Apart from Bugsink, local development needs no `.env`; the defaults in `config/database.yml` match
 `docker-compose.yml`. Overridable:
 
 | Variable                    | Default     | Used by                           |
