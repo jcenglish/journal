@@ -83,6 +83,6 @@ Optional local Bugsink: `docker compose up -d bugsink` (one-time setup in `READM
 
 - Never hand-edit `db/schema.rb` — always generate and run a migration.
 - Don't add a new gem or npm package without flagging it first.
-- No encrypted field (`Entry.content`/`title`/`mood`/`health`, `Journal.title`, `Tag.content`) may reach Rails logs or error trackers. `config/initializers/filter_parameter_logging.rb` filters them today by bare key (`:content`, `:title`, `:mood`, `:health`) alongside the credentials-shaped ones. Bare keys match by name everywhere in params, so tightening them to model-scoped keys (e.g. `"entry.title"`) is a pending follow-up once the request-body shape is final — remove this note when it's done.
+- No encrypted field (`Entry.content`/`title`/`mood`/`health`, `Journal.title`, `Tag.content`) may reach Rails logs or error trackers. `config/initializers/filter_parameter_logging.rb` filters request params by dotted, model-scoped keys (`"entry.title"`), so add new encrypted fields there in that form. Those keys don't match flat names, so the same file adds bare column names to Active Record's `filter_attributes` (SQL logs, `#inspect`), and the error scrubber adds them to its own filter.
 - Don't commit `.env` files, Rails credentials, or other secrets — use `bin/rails credentials:edit` or the deploy env vars documented in `backend/CLAUDE.md`.
 - Never commit or push directly to main. Always work on a branch named after the issue (e.g. issue-4-entry-crud), and merge via PR.
