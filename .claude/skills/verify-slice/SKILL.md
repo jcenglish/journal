@@ -23,9 +23,11 @@ Use this when you believe a vertical slice is implementation-complete and are ab
 
 4. **Paste the actual output** of whichever commands ran (or a representative tail of it for long output) into your response to the user — not a summary claiming success. This is the evidence CLAUDE.md's Definition of Done requires.
 
-5. **Remind about `/code-review`.** CLAUDE.md requires running `/code-review` on the diff after tests pass, before opening the PR. If you haven't run it yet in this session for the current diff, say so explicitly rather than silently skipping to "ready for PR."
+5. **Check the docs.** Search the `CLAUDE.md` files and `docs/` for the files, settings and behavior the diff changes. Fix anything it makes untrue, and say what you checked.
 
-6. Only after all of the above hold — checks pass with real output shown, cross-user access tests exist where relevant, and `/code-review` has run — say the slice is done or proceed to open the PR.
+6. **Remind about `/code-review`.** CLAUDE.md requires running `/code-review` on the diff after tests pass, before opening the PR. If you haven't run it yet in this session for the current diff, say so explicitly rather than silently skipping to "ready for PR."
+
+7. Only after all of the above hold — checks pass with real output shown, cross-user access tests exist where relevant, the docs match the diff, and `/code-review` has run — say the slice is done or proceed to open the PR.
 
 ## What this skill does not do
 
