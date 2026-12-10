@@ -88,8 +88,8 @@ docker compose up -d bugsink
 Open http://localhost:8000, log in with the `BUGSINK_SUPERUSER` email and
 password, create a team and a project, and copy the project's DSN. Then:
 
-- **Backend:** `export SENTRY_DSN=<dsn>` in the shell before `bin/dev` (Rails
-  does not read `.env` files).
+- **Backend:** put `SENTRY_DSN=<dsn>` in `backend/.env` (gitignored) and
+  restart `bin/dev`.
 - **Frontend:** put `VITE_SENTRY_DSN=<dsn>` in `frontend/.env.local`
   (gitignored) and restart `npm run dev`.
 
@@ -98,7 +98,7 @@ Afterwards, `docker compose up -d bugsink` is enough to start it.
 
 ## Environment
 
-Apart from Bugsink, local development needs no `.env`; the defaults in `config/database.yml` match
+Apart from Bugsink's DSN, local development needs no `.env`; the defaults in `config/database.yml` match
 `docker-compose.yml`. Overridable:
 
 | Variable                    | Default     | Used by                           |
