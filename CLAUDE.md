@@ -42,6 +42,7 @@ Every slice must be verifiable, not just "looks done" — this is how Claude clo
 - **Frontend**: write tests for new components and run `npm run test`, plus `npm run build` and `npm run lint`, before the slice is complete (setup details in `frontend/CLAUDE.md`).
 - **Show the evidence**: paste the actual test output or command result confirming a pass, don't just assert "tests pass."
 - **Patch coverage**: on PRs, the `patch-coverage` CI job runs `diff-cover` over the backend and frontend lcov reports and fails if under 80% of the changed lines are covered (only files the coverage tools track count: `app/` and `lib/` on the backend, `src/` on the frontend). It runs after both test jobs pass, and the global thresholds still apply. For a tiny diff where one untested line fails the check, add a test; if that isn't reasonable, raise it in the PR rather than lowering the target. To reproduce locally, prefix the `SF:` paths in each `coverage/lcov.info` with `backend/` or `frontend/` as the "Prefix coverage paths" step in `.github/workflows/ci.yml` does, then run `pipx run --spec diff-cover==10.6.0 diff-cover <backend.lcov> <frontend.lcov> --compare-branch=origin/main --fail-under=80`.
+- **Docs**: before opening a PR, search the `CLAUDE.md` files and `docs/` for anything the diff makes untrue, and fix it in the same PR. In `CLAUDE.md`, state the rule and point to the code instead of restating how the code works.
 - Run `/code-review` on the diff after tests pass, before opening the PR.
 
 ## Workflow
@@ -83,6 +84,6 @@ Optional local Bugsink: `docker compose up -d bugsink` (one-time setup in `READM
 
 - Never hand-edit `db/schema.rb` — always generate and run a migration.
 - Don't add a new gem or npm package without flagging it first.
-- No encrypted field (`Entry.content`/`title`/`mood`/`health`, `Journal.title`, `Tag.content`) may reach Rails logs or error trackers. `config/initializers/filter_parameter_logging.rb` filters request params by dotted, model-scoped keys (`"entry.title"`), so add new encrypted fields there in that form. Those keys don't match flat names, so the same file adds bare column names to Active Record's `filter_attributes` (SQL logs, `#inspect`), and the error scrubber adds them to its own filter.
+- No encrypted field (`Entry.content`/`title`/`mood`/`health`, `Journal.title`, `Tag.content`) may reach Rails logs or error trackers. When adding one, update both `backend/config/initializers/filter_parameter_logging.rb` and `backend/lib/error_tracking/scrubber.rb`.
 - Don't commit `.env` files, Rails credentials, or other secrets — use `bin/rails credentials:edit` or the deploy env vars documented in `backend/CLAUDE.md`.
 - Never commit or push directly to main. Always work on a branch named after the issue (e.g. issue-4-entry-crud), and merge via PR.
